@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        body{font-family:system-ui;margin:20px}
+        .row{display:flex;gap:8px;align-items:center;margin:8px 0}
+        input{width:90px;padding:6px}
+        button{padding:6px 12px;border:0;border-radius:8px;background:#10b981;color:#fff;cursor:pointer}
+        #info{margin-top:8px;font-weight:600}
+        canvas{display:block;margin-top:12px;border:1px solid #e5e7eb}
+    </style>
+</head>
+<body>
+<h2>Hình chữ nhật – Rectangle</h2>
+
+<div class="row">
+    <label>Dài (length): <input id="len" type="number" value="120" min="1"></label>
+    <label>Rộng (width): <input id="wid" type="number" value="200" min="1"></label>
+    <button id="btn">Cập nhật</button>
+</div>
+
+<div id="info"></div>
+<canvas id="cv" width="700" height="420"></canvas>
+
+<script>
+    // Lớp đối tượng Rectangle
+    class Rectangle{
+        constructor(length, width, x=20, y=20, color='#3b82f6'){
+            this.length = parseInt(length,10); // chiều dài (px)
+            this.width  = parseInt(width,10);  // chiều rộng (px)
+            this.x = x; this.y = y;            // vị trí vẽ
+            this.color = color;
+        }
+        area(){        // diện tích
+            return this.length * this.width;
+        }
+        perimeter(){   // chu vi
+            return 2 * (this.length + this.width);
+        }
+        draw(ctx){     // vẽ lên canvas
+                       // làm sạch khung vẽ
+            ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+            // nền nhạt để dễ nhìn
+            ctx.fillStyle = '#f9fafb';
+            ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+            // vẽ hình chữ nhật
+            ctx.fillStyle = this.color + 'cc'; // có chút trong suốt
+            ctx.fillRect(this.x, this.y, this.width, this.length);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = this.color;
+            ctx.strokeRect(this.x, this.y, this.width, this.length);
+        }
+    }
+
+    // Khởi tạo + hiển thị
+    const cv  = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const len = document.getElementById('len');
+    const wid = document.getElementById('wid');
+    const info= document.getElementById('info');
+    const btn = document.getElementById('btn');
+
+    let rect = new Rectangle(+len.value, +wid.value);
+    render();
+
+    // Cập nhật khi đổi chiều dài/rộng
+    btn.addEventListener('click', () => {
+        const L = Math.max(1, parseInt(len.value||0,10));
+        const W = Math.max(1, parseInt(wid.value||0,10));
+        rect.length = L;
+        rect.width  = W;
+        render();
+    });
+
+    function render(){
+        rect.draw(ctx);
+        info.textContent = `Diện tích: ${rect.area()} px²  |  Chu vi: ${rect.perimeter()} px`;
+    }
+</script>
+</body>
+</html>
